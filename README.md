@@ -12,7 +12,7 @@ content is served as Markdown, JSON and an MCP server for programs that ask for 
 src/
   content/     What the site says: profile, projects, roles. Plain typed data.
   facts/       Every number on the site, with its source and how to refresh it.
-  lib/         Markdown, JSON Resume, schema.org and MCP output built from content.
+  lib/         Markdown, JSON Resume, schema.org and MCP output built from content, and IndexNow.
   components/  One Astro component per section of the page.
   scripts/     Browser code. motion.ts is the math, fluid/ is the shader, ascii.ts dissolves the name,
                webmcp.ts offers the tools to in-browser agents, main.ts wires them to the page.
@@ -107,8 +107,17 @@ Playwright uses the Chrome already installed on the machine.
 bun run deploy
 ```
 
-Wrangler creates the `FACTS` KV namespace on first deploy. To refresh the GitHub
-contribution count, add a read-only token:
+Wrangler creates the `FACTS` KV namespace on first deploy.
+
+After the Worker is live, `bun run indexnow` tells search engines which pages changed, using
+[IndexNow](https://www.indexnow.org). It serves the new build locally, hashes each page in the
+sitemap and submits only the pages whose hash differs from the last accepted submission. The
+hashes are kept in the `FACTS` namespace under `indexnow:v1`, so any machine that deploys
+compares against the same baseline. With no stored hashes it records them and submits nothing.
+`bun run indexnow --dry-run` prints what it would submit. The key is public by design and is
+served from `public/<key>.txt`.
+
+To refresh the GitHub contribution count, add a read-only token:
 
 ```sh
 bunx wrangler secret put GITHUB_TOKEN
