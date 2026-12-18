@@ -5,6 +5,7 @@ import { coauthorCredit, publications, roles } from "@/content/experience";
 import { profile } from "@/content/profile";
 import { projects } from "@/content/work";
 import { formatPeriod } from "@/lib/markdown";
+import { profilePageJsonLd } from "@/lib/structured-data";
 
 /**
  * A plain resume built from the same content as the homepage. It is meant to be
@@ -14,7 +15,10 @@ import { formatPeriod } from "@/lib/markdown";
 const email = profile.links.find((link) => link.url.startsWith("mailto:"))?.url.slice(7);
 const webLinks = profile.links.filter((link) => link.url.startsWith("https://"));
 const withoutProtocol = (url: string) => url.replace(/^https:\/\/(www\.)?/, "");
-const title = `${profile.name}: resume`;
+const canonical = new URL("/resume/", Astro.site).href;
+const shareImage = new URL("/share.jpg", Astro.site).href;
+const title = `${profile.name} — Resume | Product Engineer (WeMod, Dashlane, Visa)`;
+const description = `Resume of ${profile.name}, ${profile.role.toLowerCase()} in ${profile.location}. ${profile.summary}`;
 ---
 
 <!doctype html>
@@ -23,11 +27,19 @@ const title = `${profile.name}: resume`;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
-    <meta name="description" content={`Resume of ${profile.name}, ${profile.role.toLowerCase()} in ${profile.location}.`} />
-    <link rel="canonical" href={new URL("/resume/", Astro.site).href} />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="profile" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={shareImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={shareImage} />
     <link rel="alternate" type="application/pdf" href={profile.resumePdf} title="Resume (PDF)" />
     <link rel="alternate" type="application/json" href="/resume.json" title="Resume (JSON Resume)" />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(profilePageJsonLd(canonical))} />
   </head>
   <body>
     <main>

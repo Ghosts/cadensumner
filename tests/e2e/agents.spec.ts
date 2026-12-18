@@ -38,6 +38,14 @@ test("/llms.txt points at the machine-readable pages", async ({ request }) => {
 
 test("the page advertises its alternates and structured data", async ({ page }) => {
   await page.goto("/");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    "https://cadensumner.com/",
+  );
+  await expect(page.getByRole("link", { name: "Resume", exact: true })).toHaveAttribute(
+    "href",
+    "/resume/",
+  );
   await expect(page.locator('link[rel="alternate"][type="text/markdown"]')).toHaveAttribute(
     "href",
     "/index.md",
@@ -47,12 +55,25 @@ test("the page advertises its alternates and structured data", async ({ page }) 
   );
   expect(jsonLd["@type"]).toBe("ProfilePage");
   expect(jsonLd.mainEntity.sameAs).toContain("https://github.com/Ghosts");
+  expect(jsonLd.mainEntity.owns.map((p: { url: string }) => p.url)).toContain(
+    "https://jackalope.dev",
+  );
 });
 
 test("/resume is a printable page with a PDF copy", async ({ page, request }) => {
-  await page.goto("/resume");
+  await page.goto("/resume/");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    "https://cadensumner.com/resume/",
+  );
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Caden Sumner");
   await expect(page.getByRole("heading", { name: "Experience" })).toBeVisible();
+  const jsonLd = JSON.parse(
+    (await page.locator('script[type="application/ld+json"]').textContent()) ?? "{}",
+  );
+  expect(jsonLd["@type"]).toBe("ProfilePage");
+  expect(jsonLd.url).toBe("https://cadensumner.com/resume/");
+  expect(jsonLd.mainEntity["@id"]).toBe("https://cadensumner.com/#person");
   const pdf = await request.get("/caden-sumner-resume.pdf");
   expect(pdf.headers()["content-type"]).toContain("application/pdf");
 });

@@ -45,7 +45,7 @@ export function renderHomeMarkdown(facts: ResolvedFacts): string {
     "",
     ...profile.links.map((link) => `- [${link.label}](${link.url})`),
     "",
-    `Resume: ${profile.url}/resume (PDF: ${profile.url}${profile.resumePdf}, JSON: ${profile.url}/resume.json)`,
+    `Resume: ${profile.url}/resume/ (PDF: ${profile.url}${profile.resumePdf}, JSON: ${profile.url}/resume.json)`,
     "",
     `MCP server: ${profile.url}/mcp (Streamable HTTP, no sign-in). Source for this site: ${profile.repository}`,
     "",

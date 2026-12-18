@@ -158,7 +158,7 @@ export const tools: readonly Tool[] = [
       "Caden's full resume in JSON Resume format, with links to the printable page and the PDF.",
     inputSchema: NO_ARGUMENTS,
     run: () => ({
-      page: `${profile.url}/resume`,
+      page: `${profile.url}/resume/`,
       pdf: `${profile.url}${profile.resumePdf}`,
       resume: jsonResume(),
     }),

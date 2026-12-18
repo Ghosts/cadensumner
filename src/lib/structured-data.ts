@@ -5,24 +5,57 @@ import { projects } from "@/content/work";
 const webLinks = profile.links.filter((link) => link.url.startsWith("https://"));
 const email = profile.links.find((link) => link.url.startsWith("mailto:"))?.url.slice(7);
 
+const ADDITIONAL_PRODUCTS = [
+  { name: "StormDue", url: "https://stormdue.com" },
+  { name: "3DPrinterFits", url: "https://3dprinterfits.com" },
+  { name: "Haunts", url: "https://hauntsapp.com" },
+] as const;
+
 /** schema.org ProfilePage, so search engines can attach the site to the person. */
-export function profilePageJsonLd() {
+export function profilePageJsonLd(pageUrl = `${profile.url}/`) {
+  const personId = `${profile.url}/#person`;
+  const ownedProducts = [
+    ...projects.map((project) => ({
+      "@type": "SoftwareApplication",
+      name: project.name,
+      url: project.url,
+      description: project.summary,
+      creator: { "@id": personId },
+    })),
+    ...ADDITIONAL_PRODUCTS.map((product) => ({
+      "@type": "SoftwareApplication",
+      name: product.name,
+      url: product.url,
+      creator: { "@id": personId },
+    })),
+  ];
+
   return {
     "@context": "https://schema.org",
     "@type": "ProfilePage",
-    url: profile.url,
+    url: pageUrl,
     mainEntity: {
       "@type": "Person",
-      "@id": `${profile.url}/#person`,
+      "@id": personId,
       name: profile.name,
       jobTitle: profile.role,
       description: profile.summary,
-      url: profile.url,
+      url: `${profile.url}/`,
       address: { "@type": "PostalAddress", addressLocality: "Denver", addressRegion: "CO" },
       sameAs: webLinks.map((link) => link.url),
-      worksFor: roles
-        .filter((role) => !role.end)
-        .map((role) => ({ "@type": "Organization", name: role.company })),
+      worksFor: [
+        ...roles
+          .filter((role) => !role.end)
+          .map((role) => ({ "@type": "Organization", name: role.company })),
+        {
+          "@type": "Organization",
+          "@id": `${profile.url}/#jackalope-digital`,
+          name: "Jackalope Digital",
+          url: "https://jackalope.dev",
+          founder: { "@id": personId },
+        },
+      ],
+      owns: ownedProducts,
       alumniOf: { "@type": "CollegeOrUniversity", name: "Michigan Technological University" },
     },
   };

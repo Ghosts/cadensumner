@@ -5,7 +5,7 @@ import { profile } from "@/content/profile";
 import { projects } from "@/content/work";
 import { resolveFacts } from "@/facts/store";
 import { formatPeriod, prefersMarkdown, renderHomeMarkdown } from "@/lib/markdown";
-import { jsonResume } from "@/lib/structured-data";
+import { jsonResume, profilePageJsonLd } from "@/lib/structured-data";
 import { hexToRgb } from "@/scripts/motion";
 
 /** WCAG 2 contrast ratio between two #rrggbb colors. */
@@ -91,5 +91,38 @@ describe("resume", () => {
     expect(jsonResume().work[0]).not.toHaveProperty("endDate");
     expect(formatPeriod("2021-08", "2023-11")).toBe("2021 to 2023");
     expect(formatPeriod("2023-11")).toBe("2023 to present");
+  });
+});
+
+describe("structured data", () => {
+  it("links the Person entity to all portfolio products and Jackalope Digital", () => {
+    const data = profilePageJsonLd("https://cadensumner.com/");
+    expect(data["@type"]).toBe("ProfilePage");
+    expect(data.url).toBe("https://cadensumner.com/");
+    expect(data.mainEntity["@id"]).toBe("https://cadensumner.com/#person");
+
+    const ownedUrls = data.mainEntity.owns.map((product) => product.url);
+    for (const expectedUrl of [
+      "https://jackalope.dev",
+      "https://moxiedocs.com",
+      "https://lopebase.com",
+      "https://allmcps.com",
+      "https://stormdue.com",
+      "https://resumeskip.com",
+      "https://3dprinterfits.com",
+      "https://chaosword.com",
+      "https://hauntsapp.com",
+    ]) {
+      expect(ownedUrls).toContain(expectedUrl);
+    }
+
+    const jackalopeDigital = data.mainEntity.worksFor.find(
+      (org) => org.name === "Jackalope Digital",
+    );
+    expect(jackalopeDigital).toMatchObject({
+      name: "Jackalope Digital",
+      url: "https://jackalope.dev",
+      founder: { "@id": "https://cadensumner.com/#person" },
+    });
   });
 });
