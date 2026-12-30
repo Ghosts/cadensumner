@@ -1,15 +1,9 @@
 import { publications, roles } from "@/content/experience";
 import { profile } from "@/content/profile";
-import { projects } from "@/content/work";
+import { moreProducts, projects } from "@/content/work";
 
 const webLinks = profile.links.filter((link) => link.url.startsWith("https://"));
 const email = profile.links.find((link) => link.url.startsWith("mailto:"))?.url.slice(7);
-
-const ADDITIONAL_PRODUCTS = [
-  { name: "StormDue", url: "https://stormdue.com" },
-  { name: "3DPrinterFits", url: "https://3dprinterfits.com" },
-  { name: "Haunts", url: "https://hauntsapp.com" },
-] as const;
 
 /** schema.org ProfilePage, so search engines can attach the site to the person. */
 export function profilePageJsonLd(pageUrl = `${profile.url}/`) {
@@ -22,10 +16,11 @@ export function profilePageJsonLd(pageUrl = `${profile.url}/`) {
       description: project.summary,
       creator: { "@id": personId },
     })),
-    ...ADDITIONAL_PRODUCTS.map((product) => ({
+    ...moreProducts.map((product) => ({
       "@type": "SoftwareApplication",
       name: product.name,
       url: product.url,
+      description: product.summary,
       creator: { "@id": personId },
     })),
   ];
@@ -52,6 +47,7 @@ export function profilePageJsonLd(pageUrl = `${profile.url}/`) {
           "@id": `${profile.url}/#jackalope-digital`,
           name: "Jackalope Digital",
           url: "https://jackalope.dev",
+          sameAs: ["https://jackalope.digital"],
           founder: { "@id": personId },
         },
       ],

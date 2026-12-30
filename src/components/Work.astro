@@ -1,5 +1,5 @@
 ---
-import { projects } from "@/content/work";
+import { moreProducts, projects } from "@/content/work";
 import type { ResolvedFacts } from "@/facts/store";
 
 interface Props {
@@ -66,6 +66,39 @@ const NEW_TAB = { target: "_blank", rel: "noopener" } as const;
       </article>
     ))
   }
+
+  <div class="more">
+    <h3 class="more-title">
+      More from <a href="https://jackalope.digital" {...NEW_TAB}>Jackalope Digital</a>
+    </h3>
+    <ul class="more-list">
+      {
+        moreProducts.map((product) => (
+          <li>
+            <a href={product.url} {...NEW_TAB}>
+              {product.name}
+            </a>
+            <span>: {product.summary}</span>
+            {product.extraLinks && (
+              <span class="more-extra">
+                {" "}
+                Explore{" "}
+                {product.extraLinks.map((extra, index) => (
+                  <>
+                    {index > 0 && " and "}
+                    <a href={extra.url} {...NEW_TAB}>
+                      {extra.label}
+                    </a>
+                  </>
+                ))}
+                .
+              </span>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+  </div>
 </section>
 
 <style>
@@ -248,5 +281,36 @@ const NEW_TAB = { target: "_blank", rel: "noopener" } as const;
 
   :global(.motion) .card:global(.is-active) .letters span {
     transform: none;
+  }
+
+  .more {
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .more-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+
+  .more-title a,
+  .more-list a {
+    color: var(--ink);
+    text-underline-offset: 0.18em;
+  }
+
+  .more-list {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 1rem;
+    color: var(--ink-soft);
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  .more-list li a:first-child {
+    font-weight: 600;
   }
 </style>

@@ -3,7 +3,7 @@
 import "@fontsource-variable/geist/wght.css";
 import { coauthorCredit, publications, roles } from "@/content/experience";
 import { profile } from "@/content/profile";
-import { projects } from "@/content/work";
+import { moreProducts, projects } from "@/content/work";
 import { formatPeriod } from "@/lib/markdown";
 import { profilePageJsonLd } from "@/lib/structured-data";
 
@@ -82,6 +82,16 @@ const description = `Resume of ${profile.name}, ${profile.role.toLowerCase()} in
               </li>
             ))
           }
+          <li>
+            Also built at <a href="https://jackalope.digital">Jackalope Digital</a>:{" "}
+            {moreProducts.map((product, index) => (
+              <>
+                {index > 0 && ", "}
+                <a href={product.url}>{product.name}</a>
+              </>
+            ))}
+            .
+          </li>
         </ul>
       </section>
 

@@ -22,6 +22,36 @@ export interface Project {
   palette: Palette;
 }
 
+export interface AdditionalProduct {
+  name: string;
+  url: string;
+  summary: string;
+  extraLinks?: readonly { label: string; url: string }[];
+}
+
+export const moreProducts: readonly AdditionalProduct[] = [
+  {
+    name: "Haunts",
+    url: "https://hauntsapp.com",
+    summary:
+      "iOS lifestyle map app where your places appear as 3D objects on a quiet map, with curated city lists and friends.",
+    extraLinks: [
+      { label: "city lists", url: "https://hauntsapp.com/lists" },
+      { label: "Denver", url: "https://hauntsapp.com/city/denver" },
+    ],
+  },
+  {
+    name: "StormDue",
+    url: "https://stormdue.com",
+    summary: "Severe weather and hail alerts before storms hit.",
+  },
+  {
+    name: "3DPrinterFits",
+    url: "https://3dprinterfits.com",
+    summary: "Build-plate fit checker and model sizing tool for 3D printers.",
+  },
+];
+
 export const projects: readonly Project[] = [
   {
     name: "Jackalope",

@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { publications, roles } from "@/content/experience";
 import { profile } from "@/content/profile";
-import { projects } from "@/content/work";
+import { moreProducts, projects } from "@/content/work";
 import { resolveFacts } from "@/facts/store";
 import { formatPeriod, prefersMarkdown, renderHomeMarkdown } from "@/lib/markdown";
 import { jsonResume, profilePageJsonLd } from "@/lib/structured-data";
@@ -61,6 +61,12 @@ describe("markdown version", () => {
 
   it("carries the same projects, roles and links as the page", () => {
     for (const project of projects) expect(markdown).toContain(`[${project.name}](${project.url})`);
+    for (const product of moreProducts) {
+      expect(markdown).toContain(`[${product.name}](${product.url})`);
+      for (const extra of product.extraLinks ?? []) {
+        expect(markdown).toContain(`[${extra.label}](${extra.url})`);
+      }
+    }
     for (const role of roles) expect(markdown).toContain(role.company);
     for (const link of profile.links) expect(markdown).toContain(link.url);
     for (const paper of publications) expect(markdown).toContain(`[${paper.title}](${paper.url})`);

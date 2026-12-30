@@ -1,6 +1,6 @@
 import { coauthorCredit, publications, roles } from "@/content/experience";
 import { profile } from "@/content/profile";
-import { projects } from "@/content/work";
+import { moreProducts, projects } from "@/content/work";
 import type { ResolvedFacts } from "@/facts/store";
 
 /**
@@ -24,6 +24,13 @@ export function renderHomeMarkdown(facts: ResolvedFacts): string {
         .join("; ");
       return `- [${project.name}](${project.url}) (${project.kind}): ${project.summary} ${numbers}.`;
     }),
+    ...moreProducts.map((product) => {
+      const extras = product.extraLinks?.length
+        ? ` Explore ${product.extraLinks.map((extra) => `[${extra.label}](${extra.url})`).join(" and ")}.`
+        : "";
+      return `- [${product.name}](${product.url}): ${product.summary}${extras}`;
+    }),
+    `- Studio: [Jackalope Digital](https://jackalope.digital).`,
     "",
     "## Experience",
     "",
